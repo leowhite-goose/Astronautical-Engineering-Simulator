@@ -9874,6 +9874,8 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
 
   var _glClear = _emscripten_glClear;
 
+  var _glClearColor = _emscripten_glClearColor;
+
   var _glCompileShader = _emscripten_glCompileShader;
 
   var _glCreateProgram = _emscripten_glCreateProgram;
@@ -11042,6 +11044,8 @@ function assignWasmExports(wasmExports) {
     glBufferSubData: _glBufferSubData,
     /** @export */
     glClear: _glClear,
+    /** @export */
+    glClearColor: _glClearColor,
     /** @export */
     glCompileShader: _glCompileShader,
     /** @export */

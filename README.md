@@ -57,7 +57,7 @@ If you just want to run the program, using a machine running some typical deskto
     
 ### From x86_64 BSD (FreeBSD)
     9. - BSD x86_64   - gcc src/main/main.c -o AES_bsd-x86_64 -lSDL3 -lGL -lm -O3 -g
-        - build works in vm
+        - build works in vm (openGLES worked better then openGL for some reason)
     
 ### From arm64 BSD (FreeBSD)
    10. x BSD aarch64  x gcc src/main/main.c -o AES_bsd-aarch64 -lSDL3 -lGL -lm -O3 -g

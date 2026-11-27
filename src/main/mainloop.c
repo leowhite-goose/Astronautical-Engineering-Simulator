@@ -285,7 +285,7 @@ SDL_AppResult AES_mainloop() {
     }
     //glBindFramebuffer(GL_FRAMEBUFFER, FramebufferName); // (to allow for % resolution scale) https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
     glViewport(0, 0, root_window_width, root_window_height); // only invoke if window size changed --> would save ~250us / frame
-    //glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     render3D();
 
