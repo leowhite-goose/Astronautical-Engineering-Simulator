@@ -8,23 +8,38 @@
 #define physics_dt 0.001        // in seconds
 
 // typedefs
-typedef signed _BitInt(2) int2;
-typedef signed _BitInt(4) int4;
-typedef signed _BitInt(8) int8;
-typedef signed _BitInt(16) int16;
-typedef signed _BitInt(24) int24;
-typedef signed _BitInt(32) int32;
-typedef signed _BitInt(48) int48;
-typedef signed _BitInt(64) int64;
-typedef signed _BitInt(96) int96;
+typedef signed _BitInt(2)   int2;
+typedef signed _BitInt(4)   int4;
+typedef signed _BitInt(8)   int8;
+typedef signed _BitInt(16)  int16;
+typedef signed _BitInt(24)  int24;
+typedef signed _BitInt(32)  int32;
+typedef signed _BitInt(48)  int48;
+typedef signed _BitInt(64)  int64;
+typedef signed _BitInt(96)  int96;
 typedef signed _BitInt(128) int128; // __int128
 
-typedef unsigned _BitInt(8) uint8;
-typedef unsigned _BitInt(16) uint16;
-typedef unsigned _BitInt(32) uint32;
-typedef unsigned _BitInt(64) uint64;
-typedef unsigned _BitInt(96) uint96;
+typedef unsigned _BitInt(8)   uint8;
+typedef unsigned _BitInt(16)  uint16;
+typedef unsigned _BitInt(32)  uint32;
+typedef unsigned _BitInt(64)  uint64;
+typedef unsigned _BitInt(96)  uint96;
 typedef unsigned _BitInt(128) uint128;
+
+#if !defined(SDL_PLATFORM_EMSCRIPTEN)
+typedef __bf16    bf16;
+typedef _Float16  fp16;
+typedef _Float32  fp32;
+typedef _Float64  fp64;
+typedef _Float128 fp128;
+#else
+typedef float     bf16;
+typedef float     fp16;
+typedef float     fp32;
+typedef double    fp64;
+typedef double    fp128;
+#endif
+
 
 typedef struct vec2f {
     float x;
@@ -72,6 +87,12 @@ typedef struct vec3d {          // 15-17 significant decimal digits
     double y;
     double z;
 } vec3d;
+
+typedef struct vec3bf {          // ~2 significant decimal digits
+    bf16 x;
+    bf16 y;
+    bf16 z;
+} vec3bf;
 
 typedef struct vec3i8 {         // (3x)                -128 <--> 127
     int8 x;

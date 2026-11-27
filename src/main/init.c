@@ -50,13 +50,13 @@ SDL_AppResult AES_init() {
     SDL_asprintf(&icon_path, "%sdata/icon.png", SDL_GetBasePath());
     SDL_Surface *window_icon_surface = SDL_LoadPNG(icon_path);
 
-    gui_texture_res = power_of_two(SDL_max(root_window_width, root_window_height));
+    gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE));
     root_gui_surface = SDL_CreateSurface(gui_texture_res, gui_texture_res, SDL_PIXELFORMAT_ABGR8888);
     glGenTextures(1, &root_gui_gl_texture_0); // needed for emscripten
     glGenTextures(1, &root_gui_gl_texture_1);
     glBindTexture(GL_TEXTURE_2D, root_gui_gl_texture_0);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // Use blurry texture mapping (replace GL_LINEAR with GL_NEAREST for blocky)
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, root_gui_surface->w, root_gui_surface->h, 0,  GL_RGBA, GL_UNSIGNED_BYTE, root_gui_surface->pixels);
     glBindTexture(GL_TEXTURE_2D, 0);
     root_gui_renderer = SDL_CreateSoftwareRenderer(root_gui_surface);
@@ -215,6 +215,7 @@ SDL_AppResult AES_init() {
 
         //X =-2.627641420098823E+07 Y = 1.445057839083436E+08 Z = 3.462988835807145E+04
         //VX=-2.601427552331036E+01 VY= 4.918605296500530E-01 VZ= 3.461249988666562E+00
+        //translate.x = -100 * SCALE, translate.y = -100, translate.z = -100;
         translate.x = -2.627641420098823e10 * SCALE, translate.y = 1.445057839083436e11 * SCALE, translate.z = 3.462988835807145e7 * SCALE;
         body[10].CM.t.v.x = -2.601427552331036e4; body[10].CM.t.v.y = 4.918605296500530e2; body[10].CM.t.v.z = 3.461249988666562e3;
         root_cam.x = translate.x + 200 * SCALE; root_cam.y = translate.y + 300 * SCALE; root_cam.z = translate.z + 100 * SCALE;

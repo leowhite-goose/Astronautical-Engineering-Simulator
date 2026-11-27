@@ -403,6 +403,7 @@ void i128_to_binary_string(int128 N, char *str) { // https://www.geeksforgeeks.o
 
 void remove_shared_faces (int32 triangle_count, vec4i32 **triangles) {
     uint128 triangle_ids[triangle_count];
+    int post_culling_triangle_count = triangle_count;
     for (int i = 0; i < triangle_count; i++) {
         uint32 ai = (*triangles)[i].x; // a,b,c,d > 0
         uint32 bi = (*triangles)[i].y;
@@ -417,7 +418,7 @@ void remove_shared_faces (int32 triangle_count, vec4i32 **triangles) {
     int32 i = 0;
     while (i < triangle_count - 1) {
         uint32 id_1, id_2;
-        SDL_memcpy(&id_1, &triangle_ids[i], sizeof(uint32)); // smallest value = .w^(above)
+        SDL_memcpy(&id_1, &triangle_ids[i], sizeof(uint32)); // smallest value = .w^(above) // https://stackoverflow.com/questions/55253233/convert-fp32-to-bfloat16-in-c
         SDL_memcpy(&id_2, &triangle_ids[i+1], sizeof(uint32)); // note : use memcpy rather than angering -fstrict-aliasing (w/ -O{level over 1})
         uint128 triangle_1 = triangle_ids[i];// (*id_1);
         uint128 triangle_2 = triangle_ids[i+1];
@@ -435,10 +436,12 @@ void remove_shared_faces (int32 triangle_count, vec4i32 **triangles) {
             (*triangles)[(id_1)].w = -(id_1) - 1; // -1 so that 0 doesn't map to 0; also reverable
             (*triangles)[(id_2)].w = -(id_2) - 1;
             i += 2;
+            post_culling_triangle_count -= 2;
         } else {
             i += 1;
         }
     }
+    SDL_Log("Rendered Triangle Count (Raw): %d (%d)", post_culling_triangle_count, triangle_count);
 }
 
 void rotate_128i(int32 vertex_count, vec32i3i128 **vert128, vec3i128 CoR, vec3f rotation_axis, float angle) {

@@ -17,7 +17,7 @@ void main()
 
     // lighting
     highp vec3 light_color = vec3(1.0,1.0,1.0); //vec3(1.0,0.4,0.4);
-    highp float ambient_strength = 0.2;
+    highp float ambient_strength = 0.2; // 0.2
     highp vec3 ambient = ambient_strength * light_color;
 
     // diffusion
@@ -25,6 +25,12 @@ void main()
     highp vec3 light_dir = normalize(light_post - frag_pos);
     highp float diff = max(dot(frag_normal, light_dir), 0.0);// frag_normal.z * (-1); //max(dot(frag_normal, light_dir), 0.0);
     highp vec3 diffuse = diff * light_color;
+
+    // camera light (diffuse)
+    highp vec3 cam_light_post = vec3(0.0,0.0,0.0);
+    highp vec3 cam_light_dir = normalize(cam_light_post - frag_pos);
+    highp float cam_diff = max(dot(frag_normal, cam_light_dir), 0.0) * 0.125;// frag_normal.z * (-1); //max(dot(frag_normal, light_dir), 0.0);
+    diffuse = diffuse + cam_diff * light_color;
 
     // final color
     highp vec4 result = vec4(ambient + diffuse, 1.0) * element_base_color;

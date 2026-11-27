@@ -124,63 +124,6 @@ void AES_init_shader_program(char* vertex_shader_rel_path, char* fragment_shader
     (*program_shader_out) = shader_program;
 }
 
-void AES_generate_tex_shaders() {
-    int success;
-    char info_log[512];
-
-    char *vertex_shader_src;
-    char *fragment_shader_src;
-
-    char vertex_shader_rel_path[] = "src/graphics/gui_vertex_shader.glsl";
-    char *vertex_path = NULL;
-    SDL_asprintf(&vertex_path, "%s" "%s", SDL_GetBasePath(), vertex_shader_rel_path);
-    vertex_shader_src = SDL_LoadFile(vertex_path, NULL);
-    memcpy(&vertex_shader_src[0], glsl_version, 26);
-
-    char fragment_shader_rel_path[] = "src/graphics/gui_fragment_shader.glsl";
-    char *fragment_path = NULL;
-    SDL_asprintf(&fragment_path, "%s" "%s", SDL_GetBasePath(), fragment_shader_rel_path);
-    fragment_shader_src = SDL_LoadFile(fragment_path, NULL);
-    memcpy(&fragment_shader_src[0], glsl_version, 26);
-
-    unsigned int vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-    const char *vertex_shader_source = vertex_shader_src;
-    //SDL_Log("%s", vertex_shader_src);
-    glShaderSource(vertex_shader, 1, &vertex_shader_source, NULL);
-    glCompileShader(vertex_shader);
-    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
-    if (!success)
-    {
-        glGetShaderInfoLog(vertex_shader, 512, NULL, info_log);
-        SDL_Log("Vertex Shader Error: %s", info_log);
-    }
-
-    unsigned int fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-    const char *fragment_shader_source = fragment_shader_src;
-    glShaderSource(fragment_shader, 1, &fragment_shader_source, NULL);
-    glCompileShader(fragment_shader);
-    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &success);
-    if (!success)
-    {
-        glGetShaderInfoLog(fragment_shader, 512, NULL, info_log);
-        SDL_Log("Fragment Shader Error: %s", info_log);
-    }
-
-    tex_shader_program = glCreateProgram();
-    glAttachShader(tex_shader_program, vertex_shader);
-    glAttachShader(tex_shader_program, fragment_shader);
-    glLinkProgram(tex_shader_program);
-
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
-
-    glGetProgramiv(tex_shader_program, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(tex_shader_program, 512, NULL, info_log);
-        SDL_Log("Shader Program Error: %s", info_log);
-    }
-}
-
 void perspective(float fovY, float aspect, float z_near, float z_far, float* matrix) {
     float f = 1.0 / SDL_tanf(fovY * 0.5 * (SDL_PI_D / 180));
 
@@ -232,14 +175,14 @@ void render_triangles(uint32 vertex_count, uint32 triangle_count, vec32i3f **ver
             };
             int32 size = sizeof(float) * 30;
             int32 size_offset = sizeof(float) * (30 * (i - (*skipped_cnt)));
-            glBufferSubData(GL_ARRAY_BUFFER, size_offset, size, &temp_vertex_data[0]); // glMapBuffer
+            glBufferSubData(GL_ARRAY_BUFFER, size_offset, size, &temp_vertex_data[0]);
 
             uint32 temp_index_data[3] = {
                 // has to be the same order as was put into glBuffer above
             };
             int32 index_size = sizeof(uint32) * 3;
             int32 index_offset = sizeof(uint32) * (3 * (i - (*skipped_cnt)));
-            glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, index_offset, index_size, &temp_index_data[0]);
+            //glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, index_offset, index_size, &temp_index_data[0]);
             //frame_vert_cnt += 3;
         } else {
             (*skipped_cnt)++;
@@ -251,7 +194,7 @@ void render_triangles(uint32 vertex_count, uint32 triangle_count, vec32i3f **ver
         };
         int32 size = sizeof(float) * 30;
         int32 size_offset = sizeof(float) * (30 * (i - (0)));
-        glBufferSubData(GL_ARRAY_BUFFER, size_offset, size, &temp_vertex_data[0]); // glMapBuffer
+        glBufferSubData(GL_ARRAY_BUFFER, size_offset, size, &temp_vertex_data[0]);
 
         uint32 temp_index_data[3] = {
             3*i+0,
@@ -333,7 +276,7 @@ void render_tetrahedra(vec32i3f **nodes, vec5i32 **cells, vec32i3i128 **vert128,
         };
         int32 size = sizeof(float) * 120;
         int32 size_offset = sizeof(float) * (120 * i);
-        glBufferSubData(GL_ARRAY_BUFFER, size_offset, size, &temp_vertex_data[0]); // glMapBuffer
+        glBufferSubData(GL_ARRAY_BUFFER, size_offset, size, &temp_vertex_data[0]);
     }
 }
 
@@ -416,7 +359,7 @@ void render_body(int32 id, vec4f color, bool is_lit, bool bounding_box, bool occ
     glUseProgram(0);
 }
 
-void render3D(float window_width, float window_height, vec3f3i128 cam) {
+void render3D() {
     vec4f color0 = {1.0,1.0,1.0,1.0};
     vec4f color1 = {0.7,0.7,0.7,1.0};
     vec4f color2 = {0.8,0.7,0.4,1.0};

@@ -1,5 +1,5 @@
 # Astronautical-Engineering-Simulator
-![alt text](https://github.com/leowhite-goose/Astronautical-Engineering-Simulator/blob/main/ISS-Orbit-J2000.png?raw=true)
+![alt text](https://github.com/leowhite-goose/Astronautical-Engineering-Simulator/blob/main/data/image_previews/Updated_Lighting.png?raw=true)
 ## About
 This is only really on Github so I can host a website demo to show off; this is a heavy work in progress and was basically just started (for fun). The idea is that, while I learn cool engineering stuff during my mechanical engineering undergrad (e.g., thermodynamics), I can use this as a study guide of sorts by implementing what I learn, here.
 
@@ -10,14 +10,17 @@ This project uses SDL3 and cglm--both pretty cool projects (AES initially used G
 0. Standardize conventions (I have no idea what I'm doing; no, I won't use A.I.)
 1. ~~Fix multi-touch attempt~~ (done)
 2. ~~Actually load object data into some world space (using 128bit integer coordinates; 1fm blocks out to 3.4 * 10^7 LY)~~
-3. Test out Swartzchild n-body gravity (no idea if my implementation is right; use fp32 for math using 128bit coords)
+3. Fix Swartzchild gravity
 4. Gravity simulation using cells (i.e., allow for galaxy/universe-scale gravity; use with n-body at small scales)
 5. ~~Fix web demo (web demo is currently behind, as this program is mixed shaders/FFP)~~
 6. AABB bounding boxes
 7. Culling of objects < 1 pixel or behind camera (using AABB bounding)
 8. 1D elements (import & new vertex shader) for circuits and springs
 9. 2D elements (import)
-10. indexed rendering
+10. clean-up UI implementation
+11. clean-up code (in general)
+12. Implement ~O(n) for 1/r gravitational potential / electric field
+13. indexed rendering
 ---
 ## Using the Program
 If you just want to run the program, using a machine running some typical desktop GNU Linux distro:
@@ -27,33 +30,45 @@ If you just want to run the program, using a machine running some typical deskto
 4. For a "demo", see https://leowhite-goose.github.io/Astronautical-Engineering-Simulator/
 ---
 ## Compiling and Running the Program (by platform)
-### tl;dr
-    1. - gcc src/main/main.c -o AES -lSDL3 -lGL -lm -O3 -g
-    2. - x86_64-w64-mingw32-gcc src/main/main.c -o AES -lSDL3 -lopengl32 -lm -O3 -g
-    3. - emcc src/main/main.c -o index.js --use-port=sdl3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -s INITIAL_MEMORY=1024mb -s TOTAL_STACK=128mb -DSDL_THREADS-ON -pthread -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency --embed-file data/icon.png --embed-file meshes/TOS-rip-FEMMeshGmsh002.xml --embed-file meshes/TOS-Enterprise-G14.xml --embed-file meshes/Sphere_Diameter=1_Low.xml --embed-file src/graphics/vertex_shader.glsl --embed-file src/graphics/fragment_shader.glsl --embed-file src/graphics/gui_vertex_shader.glsl --embed-file src/graphics/gui_fragment_shader.glsl --embed-file src/graphics/non_lit_fragment_shader.glsl -O3 -g
-    4. - aarch64-linux-gnu-gcc src/main/main.c -o AES -lSDL3 -lGL -lm -O3 -g
-### Compiling for GNU Linux (from Fedora Linux)
-1. run either one of the following from a terminal to build/compile the code: (first two --> x86, last --> arm64; second = main)
-    - clang src/main/main.c -o AES -lSDL3 -lGL -lm -O3 -g
-    - run #1 in tl;dr section above
-        - both require fedora's "SDL3-devel" or equivalent package
-    - run #4 in tl;dr section above
-        - requires fedora's gcc-aarch64-linux-gnu.x86_64 or equivalent package
-        
-2. to run the program (or just double click the file generated from above)
-    - ./AES
-
-### Compiling Windows Port (from Fedora Linux)
-1. Using Fedora linux, install mingw64-gcc && mingw64-SDL3
-2. Run: run #2 in tl;dr section above
+### From x86_64 GNU Linux (Fedora)
+    1. - GNU x86_64   - gcc src/main/main.c -o AES_gnu-x86_64 -lSDL3 -lGL -lm -O3 -g -Wall
+        - requires fedora's "gcc" & "SDL3-devel" or equivalent packages
+    2. - GNU i686     - gcc src/main/main.c -m32 -o AES_gnu-i686 -lSDL3 -lGL -lm -O3 -g -msse2
+        - see #1's notes
+        - 32bit compilation from 64bit may require mesa-ligGL-devel.i686 package (or equivalent)
+    3. - Web          - emcc src/main/main.c -o index.js --use-port=sdl3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -s INITIAL_MEMORY=1024mb -s TOTAL_STACK=128mb -DSDL_THREADS-ON -pthread -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency --embed-file data/icon.png --embed-file meshes/TOS-rip-FEMMeshGmsh002.xml --embed-file meshes/TOS-Enterprise-G14.xml --embed-file meshes/Sphere_Diameter=1_Low.xml --embed-file src/graphics/vertex_shader.glsl --embed-file src/graphics/fragment_shader.glsl --embed-file src/graphics/gui_vertex_shader.glsl --embed-file src/graphics/gui_fragment_shader.glsl --embed-file src/graphics/non_lit_fragment_shader.glsl -O3 -g
+        - set up emscripten first, then run the command above
+        - build command below targets "index.js" and leaves "index.html" untouched; target "index.html" to regenerate all website-related files
+        - to run a server to host the generated site: emrun ./index.html // starts server & auto-opens a tab w/ default browser
+    4. - Win64        - x86_64-w64-mingw32-gcc src/main/main.c -o AES_win-x86_64 -lSDL3 -lopengl32 -lm -O3 -g -msse2
+        - install mingw64-gcc && mingw64-SDL3
+    5. - Win32        - i686-w64-mingw32-gcc src/main/main.c -m32 -o AES_win32 -lSDL3 -lopengl32 -lm -O3 -g -msse2
+        - install "mingw32-gcc.x86_64" && "mingw32-SDL3"
+    6. x GNU aarch64  x aarch64-linux-gnu-gcc src/main/main.c -o AES -lSDL3 -lGL -lm -O3 -g
+        - install "gcc-aarch64-linux-gnu"
+        - set up COPR repo to add support for userland compilation for above
+        - figure out compiling SDL for another platform (perhaps using this compiler?)
+    7. x GNU arm32    x arm-linux-gnu-gcc src/main/main.c -o AES_gnu-arm32 -lSDL3 -lGL -lm -O3 -g
+        - install "gcc-arm-linux-gnu"
+        - see other notes for #6
+### From arm64 GNU Linux (Fedora)
+    6. - GNU aarch64  - gcc src/main/main.c -o AES_gnu-aarch64 -lSDL3 -lGL -lm -O3 -g
+    7. x GNU arm32    x ___ src/main/main.c -o AES_gnu-arm32 -lSDL3 -lGL -lm -O3 -g
+    8. x Win64arm     x ___ src/main/main.c -o AES_win-aarch64 -lSDL3 -lopengl32 -lm -O3 -g
+    9. x Win32arm     x ___ src/main/main.c -o AES_win-arm32 -lSDL3 -lopengl32 -lm -O3 -g
     
-### Compiling for Emscripten (from GNU Linux)
-1. search "emscripten" and go through the intro steps for setting it up; you'll its commands to run the following:
-2. to build:
-    - run #3 in tl;dr section above
-        - note: build command below targets "index.js" and leaves "index.html" untouched; target "index.html" to regen all website-related files
-3. to run a server to host the generated site:
-    - emrun ./index.html                        // starts server & auto-opens a tab w/ default browser
+### From x86_64 BSD (FreeBSD)
+   10. x BSD x86_64   x gcc src/main/main.c -o AES_bsd-x64_64 -lSDL3 -lGL -lm -O3 -g
+   11. x BSD i386     x ___ src/main/main.c -o AES_bsd-i386 -lSDL3 -lGL -lm -O3 -g
+    
+### From arm64 BSD (FreeBSD)
+   12. x BSD aarch64  x gcc src/main/main.c -o AES_bsd-aarch64 -lSDL3 -lGL -lm -O3 -g
+      
+## Other Platforms
+   13. x ANDR x86_64  x gcc src/main/main.c -o AES_andr-x86_64 -lSDL3 -lGL -lm -O3 -g
+   14. x ANDR aarch64 x gcc src/main/main.c -o AES_andr-aarch64 -lSDL3 -lGL -lm -O3 -g
+   15. x BSD riscv64  x gcc src/main/main.c -o AES_bsd-riscv64 -lSDL3 -lGL -lm -O3 -g
+   16. x GNU riscv64  x gcc src/main/main.c -o AES_gnu-riscv64 -lSDL3 -lGL -lm -O3 -g
 
 ---
 ## Notes & Contributing (or not)

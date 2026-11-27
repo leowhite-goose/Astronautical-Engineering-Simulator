@@ -56,7 +56,7 @@ static int SDLCALL physics_loop(void *data) {
                         vec3f body_j_vel = {body[j].CM.t.v.x, body[j].CM.t.v.y, body[j].CM.t.v.z};
                         float body_i_m = body[i].CM.m / 1e3;
                         float body_j_m = body[j].CM.m / 1e3;
-                        vec3d grav_joni = gravitational_force3d(body_j_pos, body_j_vel, body_j_m, body_i_pos, body_i_vel, body_i_m); // j acts upon object i;
+                        vec3bf grav_joni = gravitational_force3d(body_j_pos, body_j_vel, body_j_m, body_i_pos, body_i_vel, body_i_m); // j acts upon object i;
                         body[i].CM.t.a.x += (float) grav_joni.x / body_i_m;
                         body[i].CM.t.a.y += (float) grav_joni.y / body_i_m;
                         body[i].CM.t.a.z += (float) grav_joni.z / body_i_m;

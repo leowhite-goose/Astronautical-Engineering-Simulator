@@ -9,15 +9,16 @@ SDL_AppResult AES_mainloop() {
     #endif
     // updating global variables;
     SDL_GetWindowSizeInPixels(root_window, &root_window_width, &root_window_height);
-    if ((SDL_max(root_window_width, root_window_height) > gui_texture_res) || (SDL_max(root_window_width, root_window_height) * 2 < gui_texture_res)) { // if significant window rescaling
-        gui_texture_res = power_of_two(SDL_max(root_window_width, root_window_height)); // account for max supported resolution, like with webgl for browsers
+    if ((SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) > gui_texture_res) || (SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) * 2 < gui_texture_res)) { // if significant window rescaling
+        gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE)); // to-do: account for max supported resolution, like with webgl for browsers
+        SDL_Log("GUI Res : %d (%d, %d)", gui_texture_res, root_window_width, root_window_height);
         SDL_DestroySurface(root_gui_surface);
         root_gui_surface =  SDL_CreateSurface(gui_texture_res, gui_texture_res, SDL_PIXELFORMAT_ABGR8888);
         SDL_DestroyRenderer(root_gui_renderer);
         root_gui_renderer = SDL_CreateSoftwareRenderer(root_gui_surface);
         glBindTexture(GL_TEXTURE_2D, root_gui_gl_texture_0);
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // Use blurry texture mapping (replace GL_LINEAR with GL_NEAREST for blocky)
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, root_gui_surface->w, root_gui_surface->h, 0,  GL_RGBA, GL_UNSIGNED_BYTE, (void *)NULL);
         glBindTexture(GL_TEXTURE_2D, 0);
         //SDL_Log("GUI res:%" SDL_PRIu32, gui_texture_res);
@@ -128,7 +129,7 @@ SDL_AppResult AES_mainloop() {
     if (SDL_strcmp(last_key, "No keys down")) {
         SDL_Log("%s", last_key);
     }
-    //bool is_fullscreen = key_toggle(SDL_SCANCODE_F11);
+    bool is_fullscreen = key_toggle(SDL_SCANCODE_F11);
     bool pan_camera = (mouse.right.toggle || touch_button[7]) && (root_window == SDL_GetMouseFocus());
     static int cam_speed = 58; // 7, 58, 80, 125
     static int pan_sensitivity = -2;
@@ -148,7 +149,7 @@ SDL_AppResult AES_mainloop() {
         pan_x = SDL_powf(touch_analog[0],3) * SDL_pow(pan_sensitivity,2);
         pan_y = SDL_powf(touch_analog[1],3) * SDL_pow(pan_sensitivity,2);
     }
-    //SDL_SetWindowFullscreen(root_window, is_fullscreen);
+    SDL_SetWindowFullscreen(root_window, is_fullscreen);
     //SDL_Log("x%.3f y%.3f", pan_x, pan_y);
 
     // camera panning
@@ -286,7 +287,7 @@ SDL_AppResult AES_mainloop() {
     glViewport(0, 0, root_window_width, root_window_height); // only invoke if window size changed --> would save ~250us / frame
     //glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    render3D(root_window_width, root_window_height, root_cam);
+    render3D();
 
     // 2D rendering (GUI overlay)
     if (!key_toggle(SDL_SCANCODE_G)) {

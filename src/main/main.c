@@ -30,21 +30,21 @@
 #endif
 
 /* program source code */
-#include "../common.c"
-#include "../global.c" // order matters: this must be included after common.c in order to see its datatypes
+#include "../common.h"
+#include "../global.h" // order matters: this must be included after common.h in order to see its datatypes
 
-#include "../math/geometry/vector.c"
-#include "../math/geometry/meshes.c"
+#include "../math/geometry/vector.h"
+#include "../math/geometry/meshes.h"
 
-#include "../graphics/gui.c"
-#include "../graphics/render3D.c"
+#include "../graphics/gui.h"
+#include "../graphics/render3D.h"
 
-#include "../physics/gravity.c"
-//#include "../physics/mechanics.c"
-//#include "../physics/collision.c"
-//#include "../physics/thermodynamics.c"
-//#include "../physics/materials.c"
-#include "../physics/electromagnetism.c"
+#include "../physics/gravity.h"
+//#include "../physics/mechanics.h"
+//#include "../physics/collision.h"
+//#include "../physics/thermodynamics.h"
+//#include "../physics/materials.h"
+#include "../physics/electromagnetism.h"
 
 #include "../main/events.c"
 #include "../physics/physics_thread.c"

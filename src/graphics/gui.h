@@ -80,10 +80,10 @@ static int SDLCALL write_gui_buffer_worker_thread(void *data) {
 }
 
 void gl_render_root_gui(float window_width, float window_height) { // https://stackoverflow.com/questions/28880562/rendering-text-with-sdl2-and-opengl
-    float x_scale = gui_texture_res/window_width;
-    float y_scale = gui_texture_res/window_height;
-    float x_offset = gui_texture_res/window_width - 1;
-    float y_offset = 1 - gui_texture_res/window_height;
+    float x_scale = (gui_texture_res/GUI_RESOLUTION_SCALE)/window_width; // GUI_RESOLUTION_SCALE
+    float y_scale = (gui_texture_res/GUI_RESOLUTION_SCALE)/window_height;
+    float x_offset = (gui_texture_res/GUI_RESOLUTION_SCALE)/window_width - 1;
+    float y_offset = 1 - (gui_texture_res/GUI_RESOLUTION_SCALE)/window_height;
     float quad_vertices[8] = {
         -x_scale + x_offset, -y_scale + y_offset,
         x_scale + x_offset, -y_scale + y_offset,
@@ -140,29 +140,29 @@ void gl_render_root_gui(float window_width, float window_height) { // https://st
 
 void onscreen_overlay(int cam_speed, int pan_sensitivity, int last_fps, int last_tps, uint16 window_width, uint16 window_height) {
     if (touch_analog[2] <= 0) {
-        touch_analog[2] = 1.5;
+        touch_analog[2] = 2 * GUI_RESOLUTION_SCALE; // 1.5 (default)
     }
     if (touch_button[8] == true) {
-        touch_analog[2] = 1;
+        touch_analog[2] = 1 * GUI_RESOLUTION_SCALE;
     }
     if (touch_button[9] == true) {
-        touch_analog[2] = 1.5;
+        touch_analog[2] = 1.5 * GUI_RESOLUTION_SCALE;
     }
     if (touch_button[10] == true) {
-        touch_analog[2] = 2;
+        touch_analog[2] = 2 * GUI_RESOLUTION_SCALE;
     }
     if (touch_button[11] == true) {
-        touch_analog[2] = 3;
+        touch_analog[2] = 3 * GUI_RESOLUTION_SCALE;
     }
     if (touch_button[12] == true) {
-        touch_analog[2] = 4;
+        touch_analog[2] = 4 * GUI_RESOLUTION_SCALE;
     }
     float gui_render_scale = touch_analog[2];
     SDL_SetRenderScale(root_gui_renderer, gui_render_scale, gui_render_scale);
     uint16 actual_width = window_width;
     uint16 actual_height = window_width;
-    window_width = window_width / touch_analog[2];
-    window_height = window_height / touch_analog[2];
+    window_width = (window_width*GUI_RESOLUTION_SCALE) / touch_analog[2];
+    window_height = (window_height*GUI_RESOLUTION_SCALE) / touch_analog[2];
 
     SDL_SetRenderDrawColor(root_gui_renderer, 0, 0, 0, 0);
     SDL_RenderClear(root_gui_renderer);

@@ -21,7 +21,7 @@ SDL_Keymod keymod_state;
 struct mouse mouse;
 struct touch touch[10];
 
-#define SCALE 1e15 // 1e-1 1e2 1e9 3e35; 1e15 --> 1 = fm, 1e15 = meter
+#define SCALE 1e15 // 1e-1 1e1 1e2 1e9 3e35; 1e15 --> 1 = fm, 1e15 = meter
 vec3f3i128 root_cam = {45,75,0,-67*SCALE,-60*SCALE,-27*SCALE};
 vec3f3i128 root_cam_physics;
 //vec3f3i128 cam_pos = {};
@@ -62,6 +62,7 @@ unsigned int unlit_shader;
 unsigned int tex_shader_program;
 //uint32 frame_vert_cnt;
 char *glsl_version;
+float GUI_RESOLUTION_SCALE = 0.5; // 0.50 = 50%
 
 double elapsed_simulated_time;
 float dt = 0.001; // 0.001; currently overridden in physics thread

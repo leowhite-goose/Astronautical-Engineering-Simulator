@@ -1,7 +1,7 @@
 #ifndef GRAVITY_C
 #define GRAVITY_C
 
-struct vec3d gravitational_force3d(vec3f pos1_3f, vec3f vel1_3f, float mass1_f, vec3f pos2_3f, vec3f vel2_3f, float mass2_f) { // force enacted upon obj2 by obj1; Swartzschild
+struct vec3bf gravitational_force3d(vec3f pos1_3f, vec3f vel1_3f, float mass1_f, vec3f pos2_3f, vec3f vel2_3f, float mass2_f) { // force enacted upon obj2 by obj1; Swartzschild
     vec3d gravitational_force_vector_3d;
 
     vec3f dist_vec_3f = pos1_3f;//displacement_vector3f(pos1_3f, pos2_3f);
@@ -30,7 +30,8 @@ struct vec3d gravitational_force3d(vec3f pos1_3f, vec3f vel1_3f, float mass1_f, 
     gravitational_force_vector_3d.y += (double) ((double) 3 * G_f * (mass1_f + mass2_f) * SDL_pow(angular_momentum_3d.y, 2)) / ((double) c_sq_ui64 * effective_mass_d * SDL_pow(dist_mag_d, 5));
     gravitational_force_vector_3d.z += (double) ((double) 3 * G_f * (mass1_f + mass2_f) * SDL_pow(angular_momentum_3d.z, 2)) / ((double) c_sq_ui64 * effective_mass_d * SDL_pow(dist_mag_d, 5));*/
 
-    return gravitational_force_vector_3d;
+    vec3bf gravitational_force_vector_3f = {gravitational_force_vector_3d.x, gravitational_force_vector_3d.y, gravitational_force_vector_3d.z};
+    return gravitational_force_vector_3f;
 }
 
 /*
