@@ -33,42 +33,34 @@ If you just want to run the program, using a machine running some typical deskto
 ### From x86_64 GNU Linux (Fedora)
     1. - GNU x86_64   - gcc src/main/main.c -o AES_gnu-x86_64 -lSDL3 -lGL -lm -O3 -g -Wall
         - requires fedora's "gcc" & "SDL3-devel" or equivalent packages
-    2. - GNU i686     - gcc src/main/main.c -m32 -o AES_gnu-i686 -lSDL3 -lGL -lm -O3 -g -msse2
+        - main build
+    2. - GNU i686     - gcc src/main/main.c -m32 -o AES_gnu-i686 -lSDL3 -lGL -lm -O3 -g
         - see #1's notes
         - 32bit compilation from 64bit may require mesa-ligGL-devel.i686 package (or equivalent)
+        - build should work on a 32bit cpu
     3. - Web          - emcc src/main/main.c -o index.js --use-port=sdl3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -s INITIAL_MEMORY=1024mb -s TOTAL_STACK=128mb -DSDL_THREADS-ON -pthread -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency --embed-file data/icon.png --embed-file meshes/TOS-rip-FEMMeshGmsh002.xml --embed-file meshes/TOS-Enterprise-G14.xml --embed-file meshes/Sphere_Diameter=1_Low.xml --embed-file src/graphics/vertex_shader.glsl --embed-file src/graphics/fragment_shader.glsl --embed-file src/graphics/gui_vertex_shader.glsl --embed-file src/graphics/gui_fragment_shader.glsl --embed-file src/graphics/non_lit_fragment_shader.glsl -O3 -g
         - set up emscripten first, then run the command above
         - build command below targets "index.js" and leaves "index.html" untouched; target "index.html" to regenerate all website-related files
         - to run a server to host the generated site: emrun ./index.html // starts server & auto-opens a tab w/ default browser
-    4. - Win64        - x86_64-w64-mingw32-gcc src/main/main.c -o AES_win-x86_64 -lSDL3 -lopengl32 -lm -O3 -g -msse2
+        - this build is regularly tested
+    4. - Win64        - x86_64-w64-mingw32-gcc src/main/main.c -o AES_win-x86_64 -lSDL3 -lopengl32 -lm -O3 -g
         - install mingw64-gcc && mingw64-SDL3
-    5. - Win32        - i686-w64-mingw32-gcc src/main/main.c -m32 -o AES_win32 -lSDL3 -lopengl32 -lm -O3 -g -msse2
+        - this build is only tested via Proton on Linux
+    5. - Win32        - i686-w64-mingw32-gcc src/main/main.c -m32 -o AES_win32 -lSDL3 -lopengl32 -lm -O3 -g
         - install "mingw32-gcc.x86_64" && "mingw32-SDL3"
-    6. x GNU aarch64  x aarch64-linux-gnu-gcc src/main/main.c -o AES -lSDL3 -lGL -lm -O3 -g
-        - install "gcc-aarch64-linux-gnu"
-        - set up COPR repo to add support for userland compilation for above
-        - figure out compiling SDL for another platform (perhaps using this compiler?)
-    7. x GNU arm32    x arm-linux-gnu-gcc src/main/main.c -o AES_gnu-arm32 -lSDL3 -lGL -lm -O3 -g
-        - install "gcc-arm-linux-gnu"
-        - see other notes for #6
+        - this build is only tested via Proton on Linux
 ### From arm64 GNU Linux (Fedora)
     6. - GNU aarch64  - gcc src/main/main.c -o AES_gnu-aarch64 -lSDL3 -lGL -lm -O3 -g
-    7. x GNU arm32    x ___ src/main/main.c -o AES_gnu-arm32 -lSDL3 -lGL -lm -O3 -g
-    8. x Win64arm     x ___ src/main/main.c -o AES_win-aarch64 -lSDL3 -lopengl32 -lm -O3 -g
-    9. x Win32arm     x ___ src/main/main.c -o AES_win-arm32 -lSDL3 -lopengl32 -lm -O3 -g
+        - build works in vm
+    7. ? Win64arm     ? ___ src/main/main.c -o AES_win-aarch64 -lSDL3 -lopengl32 -lm -O3 -g
+    8. ? Win32arm     ? ___ src/main/main.c -o AES_win-arm32 -lSDL3 -lopengl32 -lm -O3 -g
     
 ### From x86_64 BSD (FreeBSD)
-   10. x BSD x86_64   x gcc src/main/main.c -o AES_bsd-x64_64 -lSDL3 -lGL -lm -O3 -g
-   11. x BSD i386     x ___ src/main/main.c -o AES_bsd-i386 -lSDL3 -lGL -lm -O3 -g
+    9. - BSD x86_64   - gcc src/main/main.c -o AES_bsd-x86_64 -lSDL3 -lGL -lm -O3 -g
+        - build works in vm
     
 ### From arm64 BSD (FreeBSD)
-   12. x BSD aarch64  x gcc src/main/main.c -o AES_bsd-aarch64 -lSDL3 -lGL -lm -O3 -g
-      
-## Other Platforms
-   13. x ANDR x86_64  x gcc src/main/main.c -o AES_andr-x86_64 -lSDL3 -lGL -lm -O3 -g
-   14. x ANDR aarch64 x gcc src/main/main.c -o AES_andr-aarch64 -lSDL3 -lGL -lm -O3 -g
-   15. x BSD riscv64  x gcc src/main/main.c -o AES_bsd-riscv64 -lSDL3 -lGL -lm -O3 -g
-   16. x GNU riscv64  x gcc src/main/main.c -o AES_gnu-riscv64 -lSDL3 -lGL -lm -O3 -g
+   10. x BSD aarch64  x gcc src/main/main.c -o AES_bsd-aarch64 -lSDL3 -lGL -lm -O3 -g
 
 ---
 ## Notes & Contributing (or not)

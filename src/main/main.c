@@ -12,6 +12,9 @@
 #include <windows.h> // optional?
 #define GL
 
+#elif defined(SDL_PLATFORM_FREEBSD) // FreeBSD VM worked with GLES but not GL
+#define GLES
+
 #elif defined(SDL_PLATFORM_ANDROID) // no actual port
 #define GLES
 
