@@ -39,7 +39,7 @@ This project uses SDL3, coi-serviceworker, cglm, and eruda--all pretty cool proj
         - see #1's notes
         - 32bit compilation from 64bit may require mesa-ligGL-devel.i686 package (or equivalent)
         - build should work on a 32bit cpu
-    3. - Web          - emcc src/main/main.c -o ./builds/web/index.js --use-port=sdl3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -s INITIAL_MEMORY=256mb -s TOTAL_STACK=64mb -DSDL_THREADS-ON -pthread -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency -O3 -g --embed-file data/ --embed-file src/
+    3. - Web          - emcc src/main/main.c -o ./builds/web/index.js --use-port=sdl3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -s INITIAL_MEMORY=256mb -s TOTAL_STACK=64mb -DSDL_THREADS-ON -pthread -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency -O3 -g -sALLOW_MEMORY_GROWTH=1 --embed-file data/ --embed-file src/
         - set up emscripten first, then run the command above
         - build command below targets "index.js" and leaves "index.html" untouched; target "index.html" to regenerate all website-related files
         - to run a server to host the generated site: emrun ./index.html // starts server & auto-opens a tab w/ default browser (run from main folder)

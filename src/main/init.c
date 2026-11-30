@@ -30,7 +30,11 @@ SDL_AppResult AES_init() {
     char version[] = "#version 330 core         ";
     memcpy(&glsl_version[0], &version[0], 26);
     #endif
+    #if !defined(SDL_PLATFORM_EMSCRIPTEN)
     root_window = SDL_CreateWindow("AES - Main Window", root_window_width, root_window_height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    #else
+    root_window = SDL_CreateWindow("AES - Main Window", root_window_width, root_window_height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+    #endif
     if (!root_window) {
         SDL_Log("Couldn't create window: %s", SDL_GetError());
         return SDL_APP_FAILURE;
