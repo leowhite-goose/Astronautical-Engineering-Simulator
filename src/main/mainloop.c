@@ -278,7 +278,7 @@ SDL_AppResult AES_mainloop() {
 
     // 2D rendering (GUI overlay)
     if (!key_toggle(SDL_SCANCODE_G)) {
-        //onscreen_overlay(cam_speed, pan_sensitivity, last_fps, last_tps, root_window_width, root_window_height);
+        onscreen_overlay(cam_speed, pan_sensitivity, last_fps, last_tps, root_window_width, root_window_height);
     }
     /*static int cnt2 = 0;
     cnt2 ++;

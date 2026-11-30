@@ -11,8 +11,8 @@ SDL_AppResult AES_init() {
         SDL_Log("Couldn't initialize SDL video: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
-    //SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1); // https://wiki.libsdl.org/SDL3/SDL_GLAttr
-    //SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
+    SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1); // https://wiki.libsdl.org/SDL3/SDL_GLAttr
+    SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     #ifdef GLES
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -54,7 +54,7 @@ SDL_AppResult AES_init() {
     SDL_asprintf(&icon_path, "%s../../data/icon.png", SDL_GetBasePath());
     SDL_Surface *window_icon_surface = SDL_LoadPNG(icon_path);
 
-    /*gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE));
+    gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE));
     root_gui_surface = SDL_CreateSurface(gui_texture_res, gui_texture_res, SDL_PIXELFORMAT_ABGR8888);
     glGenTextures(1, &root_gui_gl_texture_0); // needed for emscripten
     glGenTextures(1, &root_gui_gl_texture_1);
@@ -63,7 +63,7 @@ SDL_AppResult AES_init() {
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, root_gui_surface->w, root_gui_surface->h, 0,  GL_RGBA, GL_UNSIGNED_BYTE, root_gui_surface->pixels);
     glBindTexture(GL_TEXTURE_2D, 0);
-    root_gui_renderer = SDL_CreateSoftwareRenderer(root_gui_surface);*/
+    root_gui_renderer = SDL_CreateSoftwareRenderer(root_gui_surface);
     //SDL_SetRenderVSync(root_gui_renderer, 0);
 
     if (!window_icon_surface) {
