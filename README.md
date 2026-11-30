@@ -42,7 +42,7 @@ This project uses SDL3 and cglm--both pretty cool projects (AES initially used G
     3. - Web          - emcc src/main/main.c -o ./builds/web/index.js --use-port=sdl3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -s INITIAL_MEMORY=256mb -s TOTAL_STACK=64mb -DSDL_THREADS-ON -pthread -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency -O3 -g --embed-file data/ --embed-file src/
         - set up emscripten first, then run the command above
         - build command below targets "index.js" and leaves "index.html" untouched; target "index.html" to regenerate all website-related files
-        - to run a server to host the generated site: emrun ./index.html // starts server & auto-opens a tab w/ default browser
+        - to run a server to host the generated site: emrun ./index.html // starts server & auto-opens a tab w/ default browser (run from main folder)
         - this build is regularly tested
     4. - Win x64      - x86_64-w64-mingw32-gcc src/main/main.c -o ./builds/win-x64/AES_win-x64 -lSDL3 -lopengl32 -lm -O3 -g
         - install mingw64-gcc && mingw64-SDL3
