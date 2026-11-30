@@ -12,7 +12,7 @@ SDL_AppResult AES_init() {
         return SDL_APP_FAILURE;
     }
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1); // https://wiki.libsdl.org/SDL3/SDL_GLAttr
-    SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 8);
+    SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     #ifdef GLES
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -47,7 +47,7 @@ SDL_AppResult AES_init() {
 
     // setting root window icon
     char *icon_path = NULL;
-    SDL_asprintf(&icon_path, "%sdata/icon.png", SDL_GetBasePath());
+    SDL_asprintf(&icon_path, "%s../../data/icon.png", SDL_GetBasePath());
     SDL_Surface *window_icon_surface = SDL_LoadPNG(icon_path);
 
     gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE));
@@ -70,27 +70,27 @@ SDL_AppResult AES_init() {
     SDL_DestroySurface(window_icon_surface);
 
     // initializating shader programs
-    char tex_vertex_source_rel_path[] = "src/graphics/gui_vertex_shader.glsl";
-    char tex_fragment_source_rel_path[] = "src/graphics/gui_fragment_shader.glsl";
+    char tex_vertex_source_rel_path[] = "../../src/graphics/gui_vertex_shader.glsl";
+    char tex_fragment_source_rel_path[] = "../../src/graphics/gui_fragment_shader.glsl";
     AES_init_shader_program(tex_vertex_source_rel_path, tex_fragment_source_rel_path, &tex_shader_program); // for some reason, lit shader program doesn't work right if this isn't first
 
-    char vertex_source_rel_path[] = "src/graphics/vertex_shader.glsl";
-    char unlit_fragment_source_rel_path[] = "src/graphics/non_lit_fragment_shader.glsl";
+    char vertex_source_rel_path[] = "../../src/graphics/vertex_shader.glsl";
+    char unlit_fragment_source_rel_path[] = "../../src/graphics/non_lit_fragment_shader.glsl";
     AES_init_shader_program(vertex_source_rel_path, unlit_fragment_source_rel_path, &unlit_shader);
 
-    char lit_fragment_source_rel_path[] = "src/graphics/fragment_shader.glsl";
+    char lit_fragment_source_rel_path[] = "../../src/graphics/fragment_shader.glsl";
     AES_init_shader_program(vertex_source_rel_path, lit_fragment_source_rel_path, &shader_program);
 
     // loading model data
-    char model_file_ENT_H[] = "meshes/TOS-Enterprise-G14.xml"; //"meshes/MeshTest-FEMMeshNetgen001.xml"//"meshes/20mm-Cube-4.xml"//"meshes/TOS-rip-FEMMeshGmsh002.xml"//"meshes/TOS-
-    char model_file_ENT_L[] = "meshes/TOS-rip-FEMMeshGmsh002.xml";
-    char sphere_diameter1[] = "meshes/Sphere_Diameter=1_Low.xml"; // use for stars, planets, etc.
+    char model_file_ENT_H[] = "../../data/meshes/TOS-Enterprise-G14.xml"; //"meshes/MeshTest-FEMMeshNetgen001.xml"//"meshes/20mm-Cube-4.xml"//"meshes/TOS-rip-FEMMeshGmsh002.xml"//"meshes/TOS-
+    char model_file_ENT_L[] = "../../data/meshes/TOS-rip-FEMMeshGmsh002.xml";
+    char sphere_diameter1[] = "../../data/meshes/Sphere_Diameter=1_Low.xml"; // use for stars, planets, etc.
 
-    char *body_files[] = {sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, model_file_ENT_H, model_file_ENT_L};
+    char *body_files[] = {sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, sphere_diameter1, model_file_ENT_H, model_file_ENT_L, sphere_diameter1};
 
     vec3i128 translate;
     vec3i128 vel;
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < 13; i++) {
         load_fenics_mesh(body_files[i], &body[i].geo.vert_cnt, &body[i].geo.tetra_cnt, &body[i].geo.tri_cnt, &body[i].geo.vertf, &body[i].geo.vertd, &body[i].geo.vert128, &body[i].geo.tetra, &body[i].geo.tri, &body[i].geo.vert_index_cnt);
     }
         double radius = 695700e3*SCALE; // radius; https://ssd.jpl.nasa.gov/horizons/app.html#/
@@ -132,14 +132,17 @@ SDL_AppResult AES_init() {
         radius = 6371.01e3*SCALE;
         body[3].CM.m = 5.97219e27;
         vertd_i_to_vert128_scaled(&body[3].geo.vert_cnt, &body[3].geo.vertd, &body[3].geo.vert128, radius*2);
+        vertd_i_to_vert128_scaled(&body[12].geo.vert_cnt, &body[12].geo.vertd, &body[12].geo.vert128, 2*(radius + 40e3*SCALE));
         translate.x = -2.627903751048988e10*SCALE;
         translate.y = 1.445101984929515e11*SCALE;
         translate.z = 3.025245352813601e7*SCALE;
         body[3].CM.t.p.x = translate.x; body[3].CM.t.p.y = translate.y; body[3].CM.t.p.z = translate.z;
+        body[12].CM.t.p.x = translate.x; body[12].CM.t.p.y = translate.y; body[12].CM.t.p.z = translate.z;
         body[3].CM.t.v.x = -2.983052803412253e4;
         body[3].CM.t.v.y = -5.220465675237847e3;
         body[3].CM.t.v.z = -1.014855999592612e-1;
         vert128_translate(&body[3].geo.vert_cnt, &body[3].geo.vert128, translate);
+        vert128_translate(&body[12].geo.vert_cnt, &body[12].geo.vert128, translate);
 
         radius = 1737.53e3*SCALE;
         body[4].CM.m = 7.349e25;
@@ -233,11 +236,11 @@ SDL_AppResult AES_init() {
         body[11].CM.t.p.x = translate.x; body[11].CM.t.p.y = translate.y; body[11].CM.t.p.z = translate.z;
         vert128_translate(&body[11].geo.vert_cnt, &body[11].geo.vert128, translate);
 
-        for (int j = 0; j < 12; j++) {
+        for (int j = 0; j < 13; j++) {
             remove_shared_faces(body[j].geo.tri_cnt, &body[j].geo.tri);
         }
 
-    for (int i = 0; i < 12; i++) { // init buffers (for physics manipulation)
+    for (int i = 0; i < 13; i++) { // init buffers (for physics manipulation)
         copy_128mesh(body[i].geo.vert_cnt, &body[i].geo.vert128, &body[i].geo.vert128_buffer);
     }
 

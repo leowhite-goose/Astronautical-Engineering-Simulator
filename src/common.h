@@ -27,17 +27,21 @@ typedef unsigned _BitInt(96)  uint96;
 typedef unsigned _BitInt(128) uint128;
 
 #if defined(__LP64__) || defined(_LP64) || defined(__x86_64__) && !defined(SDL_PLATFORM_EMSCRIPTEN) // https://stackoverflow.com/questions/29403343/how-to-check-if-the-machine-running-on-is-32-or-64-bit-in-c
-typedef __bf16    bf16;
-typedef _Float16  fp16;
-typedef _Float32  fp32;
-typedef _Float64  fp64;
-typedef _Float128 fp128;
+typedef __bf16      bf16;
+typedef _Float16    fp16;
+typedef _Float32    fp32;
+typedef _Float64    fp64;
 #else
-typedef float     bf16;
-typedef float     fp16;
-typedef float     fp32;
-typedef double    fp64;
-typedef double    fp128;
+typedef float       bf16;
+typedef float       fp16;
+typedef float       fp32;
+typedef double      fp64;
+#endif
+
+#if defined(__x86_64__)
+//typedef _Float128 fp128;
+#else
+typedef long double fp128 ;
 #endif
 
 typedef struct vec2f {

@@ -371,7 +371,8 @@ void render3D() {
     vec4f color8 = {0.5,0.6,0.8,1.0};
     vec4f color9 = {0.5,0.6,0.9,1.0};
     vec4f color10 = {0.6,0.6,0.6,1.0};
-    vec4f color11 = {0.2,0.2,0.6,0.8};
+    vec4f color11 = {0.4,0.4,0.4,0.8};
+    vec4f color12 = {0.5,0.6,0.7,0.5};
     render_body(0,color0,0,0,0);
     render_body(1,color1,1,0,0);
     render_body(2,color2,1,0,0);
@@ -384,6 +385,7 @@ void render3D() {
     render_body(9,color9,1,0,0);
     render_body(10,color10,1,0,0);
     render_body(11,color11,1,0,0);
+    render_body(12,color12,1,0,0);
 }
 
 #endif

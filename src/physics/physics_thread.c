@@ -77,6 +77,8 @@ static int SDLCALL physics_loop(void *data) {
                 body[i].CM.t.a.y = 0;
                 body[i].CM.t.a.z = 0;
             }
+            vec3i128 translate_earth_atmo = {body[3].CM.t.v.x * dt * SCALE, body[3].CM.t.v.y * dt * SCALE, body[3].CM.t.v.z * dt * SCALE};
+            vert128_translate(&body[12].geo.vert_cnt, &body[12].geo.vert128_buffer, translate_earth_atmo);
 
             bool track_body_10 = !key_toggle(SDL_SCANCODE_MINUS);
             if (track_body_10) {
@@ -115,7 +117,7 @@ static int SDLCALL physics_loop(void *data) {
             }
 
             if (queue_render_data == true) { // if render thread wants world data
-                for (int i = 0; i < 12; i++) {
+                for (int i = 0; i < 13; i++) {
                     copy_128mesh(body[i].geo.vert_cnt, &body[i].geo.vert128_buffer, &body[i].geo.vert128);
                     body[i].CM_prev.t.v.x = body[i].CM.t.v.x;
                     body[i].CM_prev.t.v.y = body[i].CM.t.v.y;
