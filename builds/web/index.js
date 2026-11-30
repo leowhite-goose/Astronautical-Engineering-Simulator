@@ -4185,115 +4185,6 @@ var __emscripten_thread_set_strongref = thread => {
   }
 };
 
-var INT53_MAX = 9007199254740992;
-
-var INT53_MIN = -9007199254740992;
-
-var bigintToI53Checked = num => (num < INT53_MIN || num > INT53_MAX) ? NaN : Number(num);
-
-function __gmtime_js(time, tmPtr) {
-  time = bigintToI53Checked(time);
-  var date = new Date(time * 1e3);
-  if (isNaN(date.getTime())) {
-    return 1;
-  }
-  (growMemViews(), HEAP32)[((tmPtr) >> 2)] = date.getUTCSeconds();
-  (growMemViews(), HEAP32)[(((tmPtr) + (4)) >> 2)] = date.getUTCMinutes();
-  (growMemViews(), HEAP32)[(((tmPtr) + (8)) >> 2)] = date.getUTCHours();
-  (growMemViews(), HEAP32)[(((tmPtr) + (12)) >> 2)] = date.getUTCDate();
-  (growMemViews(), HEAP32)[(((tmPtr) + (16)) >> 2)] = date.getUTCMonth();
-  (growMemViews(), HEAP32)[(((tmPtr) + (20)) >> 2)] = date.getUTCFullYear() - 1900;
-  (growMemViews(), HEAP32)[(((tmPtr) + (24)) >> 2)] = date.getUTCDay();
-  var start = Date.UTC(date.getUTCFullYear(), 0, 1, 0, 0, 0, 0);
-  var yday = ((date.getTime() - start) / (1e3 * 60 * 60 * 24)) | 0;
-  (growMemViews(), HEAP32)[(((tmPtr) + (28)) >> 2)] = yday;
-  return 0;
-}
-
-var isLeapYear = year => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-
-var MONTH_DAYS_LEAP_CUMULATIVE = [ 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335 ];
-
-var MONTH_DAYS_REGULAR_CUMULATIVE = [ 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 ];
-
-var ydayFromDate = date => {
-  var leap = isLeapYear(date.getFullYear());
-  var monthDaysCumulative = (leap ? MONTH_DAYS_LEAP_CUMULATIVE : MONTH_DAYS_REGULAR_CUMULATIVE);
-  var yday = monthDaysCumulative[date.getMonth()] + date.getDate() - 1;
-  // -1 since it's days since Jan 1
-  return yday;
-};
-
-function __localtime_js(time, tmPtr) {
-  time = bigintToI53Checked(time);
-  var date = new Date(time * 1e3);
-  if (isNaN(date.getTime())) {
-    return 1;
-  }
-  (growMemViews(), HEAP32)[((tmPtr) >> 2)] = date.getSeconds();
-  (growMemViews(), HEAP32)[(((tmPtr) + (4)) >> 2)] = date.getMinutes();
-  (growMemViews(), HEAP32)[(((tmPtr) + (8)) >> 2)] = date.getHours();
-  (growMemViews(), HEAP32)[(((tmPtr) + (12)) >> 2)] = date.getDate();
-  (growMemViews(), HEAP32)[(((tmPtr) + (16)) >> 2)] = date.getMonth();
-  (growMemViews(), HEAP32)[(((tmPtr) + (20)) >> 2)] = date.getFullYear() - 1900;
-  (growMemViews(), HEAP32)[(((tmPtr) + (24)) >> 2)] = date.getDay();
-  var yday = ydayFromDate(date) | 0;
-  (growMemViews(), HEAP32)[(((tmPtr) + (28)) >> 2)] = yday;
-  (growMemViews(), HEAP32)[(((tmPtr) + (36)) >> 2)] = -(date.getTimezoneOffset() * 60);
-  // Attention: DST is in December in South, and some regions don't have DST at all.
-  var start = new Date(date.getFullYear(), 0, 1);
-  var summerOffset = new Date(date.getFullYear(), 6, 1).getTimezoneOffset();
-  var winterOffset = start.getTimezoneOffset();
-  var dst = (summerOffset != winterOffset && date.getTimezoneOffset() == Math.min(winterOffset, summerOffset)) | 0;
-  (growMemViews(), HEAP32)[(((tmPtr) + (32)) >> 2)] = dst;
-  return 0;
-}
-
-var stringToUTF8 = (str, outPtr, maxBytesToWrite) => stringToUTF8Array(str, (growMemViews(), 
-HEAPU8), outPtr, maxBytesToWrite);
-
-var __tzset_js = (timezone, daylight, std_name, dst_name) => {
-  // TODO: Use (malleable) environment variables instead of system settings.
-  var currentYear = (new Date).getFullYear();
-  var winter = new Date(currentYear, 0, 1);
-  var summer = new Date(currentYear, 6, 1);
-  var winterOffset = winter.getTimezoneOffset();
-  var summerOffset = summer.getTimezoneOffset();
-  // Local standard timezone offset. Local standard time is not adjusted for
-  // daylight savings.  This code uses the fact that getTimezoneOffset returns
-  // a greater value during Standard Time versus Daylight Saving Time (DST).
-  // Thus it determines the expected output during Standard Time, and it
-  // compares whether the output of the given date the same (Standard) or less
-  // (DST).
-  var stdTimezoneOffset = Math.max(winterOffset, summerOffset);
-  // timezone is specified as seconds west of UTC ("The external variable
-  // `timezone` shall be set to the difference, in seconds, between
-  // Coordinated Universal Time (UTC) and local standard time."), the same
-  // as returned by stdTimezoneOffset.
-  // See http://pubs.opengroup.org/onlinepubs/009695399/functions/tzset.html
-  (growMemViews(), HEAPU32)[((timezone) >> 2)] = stdTimezoneOffset * 60;
-  (growMemViews(), HEAP32)[((daylight) >> 2)] = Number(winterOffset != summerOffset);
-  var extractZone = timezoneOffset => {
-    // Why inverse sign?
-    // Read here https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTimezoneOffset
-    var sign = timezoneOffset >= 0 ? "-" : "+";
-    var absOffset = Math.abs(timezoneOffset);
-    var hours = String(Math.floor(absOffset / 60)).padStart(2, "0");
-    var minutes = String(absOffset % 60).padStart(2, "0");
-    return `UTC${sign}${hours}${minutes}`;
-  };
-  var winterName = extractZone(winterOffset);
-  var summerName = extractZone(summerOffset);
-  if (summerOffset < winterOffset) {
-    // Northern hemisphere
-    stringToUTF8(winterName, std_name, 17);
-    stringToUTF8(summerName, dst_name, 17);
-  } else {
-    stringToUTF8(winterName, dst_name, 17);
-    stringToUTF8(summerName, std_name, 17);
-  }
-};
-
 var _emscripten_get_now = () => performance.timeOrigin + performance.now();
 
 var _emscripten_date_now = () => Date.now();
@@ -4301,6 +4192,12 @@ var _emscripten_date_now = () => Date.now();
 var nowIsMonotonic = 1;
 
 var checkWasiClock = clock_id => clock_id >= 0 && clock_id <= 3;
+
+var INT53_MAX = 9007199254740992;
+
+var INT53_MIN = -9007199254740992;
+
+var bigintToI53Checked = num => (num < INT53_MIN || num > INT53_MAX) ? NaN : Number(num);
 
 function _clock_time_get(clk_id, ignored_precision, ptime) {
   ignored_precision = bigintToI53Checked(ignored_precision);
@@ -4779,6 +4676,9 @@ var _emscripten_get_canvas_element_size = (target, width, height) => {
   }
   return getCanvasSizeMainThread(target, width, height);
 };
+
+var stringToUTF8 = (str, outPtr, maxBytesToWrite) => stringToUTF8Array(str, (growMemViews(), 
+HEAPU8), outPtr, maxBytesToWrite);
 
 var stringToUTF8OnStack = str => {
   var size = lengthBytesUTF8(str) + 1;
@@ -8721,8 +8621,6 @@ var _glAttachShader = _emscripten_glAttachShader;
 
 var _glBindBuffer = _emscripten_glBindBuffer;
 
-var _glBindTexture = _emscripten_glBindTexture;
-
 var _glBlendFunc = _emscripten_glBlendFunc;
 
 var _glBufferData = _emscripten_glBufferData;
@@ -8753,8 +8651,6 @@ var _glFlush = _emscripten_glFlush;
 
 var _glGenBuffers = _emscripten_glGenBuffers;
 
-var _glGenTextures = _emscripten_glGenTextures;
-
 var _glGetProgramInfoLog = _emscripten_glGetProgramInfoLog;
 
 var _glGetProgramiv = _emscripten_glGetProgramiv;
@@ -8768,12 +8664,6 @@ var _glGetUniformLocation = _emscripten_glGetUniformLocation;
 var _glLinkProgram = _emscripten_glLinkProgram;
 
 var _glShaderSource = _emscripten_glShaderSource;
-
-var _glTexImage2D = _emscripten_glTexImage2D;
-
-var _glTexParameterf = _emscripten_glTexParameterf;
-
-var _glTexSubImage2D = _emscripten_glTexSubImage2D;
 
 var _glUniform3f = _emscripten_glUniform3f;
 
@@ -8938,7 +8828,7 @@ Module["FS_createLazyFile"] = FS_createLazyFile;
 var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_fcntl64, ___syscall_fdatasync, ___syscall_fstat64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_newfstatat, ___syscall_openat, ___syscall_rmdir, ___syscall_stat64, ___syscall_unlinkat, _emscripten_exit_fullscreen, getCanvasSizeMainThread, setCanvasElementSizeMainThread, _emscripten_exit_pointerlock, _emscripten_get_device_pixel_ratio, _emscripten_get_element_css_size, _emscripten_get_fullscreen_status, _emscripten_get_gamepad_status, _emscripten_get_num_gamepads, _emscripten_get_screen_size, _emscripten_request_fullscreen_strategy, _emscripten_request_pointerlock, _emscripten_sample_gamepad_data, _emscripten_set_beforeunload_callback_on_thread, _emscripten_set_blur_callback_on_thread, _emscripten_set_element_css_size, _emscripten_set_focus_callback_on_thread, _emscripten_set_fullscreenchange_callback_on_thread, _emscripten_set_gamepadconnected_callback_on_thread, _emscripten_set_gamepaddisconnected_callback_on_thread, _emscripten_set_keydown_callback_on_thread, _emscripten_set_keypress_callback_on_thread, _emscripten_set_keyup_callback_on_thread, _emscripten_set_orientationchange_callback_on_thread, _emscripten_set_pointerlockchange_callback_on_thread, _emscripten_set_resize_callback_on_thread, _emscripten_set_visibilitychange_callback_on_thread, _emscripten_set_wheel_callback_on_thread, _emscripten_set_window_title, _environ_get, _environ_sizes_get, _fd_close, _fd_read, _fd_seek, _fd_write ];
 
 var ASM_CONSTS = {
-  3266456: () => {
+  3231744: () => {
     if (typeof (Module["SDL3"]) === "undefined") {
       Module["SDL3"] = {};
     }
@@ -8954,7 +8844,7 @@ var ASM_CONSTS = {
       };
     }
   },
-  3266770: $0 => {
+  3232058: $0 => {
     var str = UTF8ToString($0) + "\n\n" + "Abort/Retry/Ignore/AlwaysIgnore? [ariA] :";
     var reply = window.prompt(str, "i");
     if (reply === null) {
@@ -8962,11 +8852,11 @@ var ASM_CONSTS = {
     }
     return reply.length === 1 ? reply.charCodeAt(0) : -1;
   },
-  3266985: () => {
+  3232273: () => {
     Module["SDL3"].camera = {};
   },
-  3267017: () => (navigator.mediaDevices === undefined) ? 0 : 1,
-  3267076: ($0, $1, $2, $3, $4) => {
+  3232305: () => (navigator.mediaDevices === undefined) ? 0 : 1,
+  3232364: ($0, $1, $2, $3, $4) => {
     const device = $0;
     const w = $1;
     const h = $2;
@@ -9040,7 +8930,7 @@ var ASM_CONSTS = {
       outcome(device, 0, 0, 0, 0);
     });
   },
-  3269382: () => {
+  3234670: () => {
     const SDL3 = Module["SDL3"];
     if ((typeof (SDL3) === "undefined") || (typeof (SDL3.camera) === "undefined") || (typeof (SDL3.camera.stream) === "undefined")) {
       return;
@@ -9048,7 +8938,7 @@ var ASM_CONSTS = {
     SDL3.camera.stream.getTracks().forEach(track => track.stop());
     SDL3.camera = {};
   },
-  3269633: ($0, $1, $2) => {
+  3234921: ($0, $1, $2) => {
     const w = $0;
     const h = $1;
     const rgba = $2;
@@ -9061,18 +8951,18 @@ var ASM_CONSTS = {
     (growMemViews(), HEAPU8).set(imgrgba, rgba);
     return 1;
   },
-  3270011: () => {
+  3235299: () => {
     if (typeof (Module["SDL3"]) !== "undefined") {
       Module["SDL3"].camera = undefined;
     }
   },
-  3270098: () => {
+  3235386: () => {
     Module["SDL3"].dummy_audio = {};
     Module["SDL3"].dummy_audio.timers = [];
     Module["SDL3"].dummy_audio.timers[0] = undefined;
     Module["SDL3"].dummy_audio.timers[1] = undefined;
   },
-  3270275: ($0, $1, $2, $3, $4) => {
+  3235563: ($0, $1, $2, $3, $4) => {
     var a = Module["SDL3"].dummy_audio;
     if (a.timers[$0] !== undefined) {
       clearInterval(a.timers[$0]);
@@ -9081,14 +8971,14 @@ var ASM_CONSTS = {
       dynCall("vi", $3, [ $4 ]);
     }, ($1 / $2) * 1e3);
   },
-  3270467: $0 => {
+  3235755: $0 => {
     var a = Module["SDL3"].dummy_audio;
     if (a.timers[$0] !== undefined) {
       clearInterval(a.timers[$0]);
     }
     a.timers[$0] = undefined;
   },
-  3270598: () => {
+  3235886: () => {
     if (typeof (AudioContext) !== "undefined") {
       return true;
     } else if (typeof (webkitAudioContext) !== "undefined") {
@@ -9096,7 +8986,7 @@ var ASM_CONSTS = {
     }
     return false;
   },
-  3270745: () => {
+  3236033: () => {
     if ((typeof (navigator.mediaDevices) !== "undefined") && (typeof (navigator.mediaDevices.getUserMedia) !== "undefined")) {
       return true;
     } else if (typeof (navigator.webkitGetUserMedia) !== "undefined") {
@@ -9104,7 +8994,7 @@ var ASM_CONSTS = {
     }
     return false;
   },
-  3270979: () => {
+  3236267: () => {
     var SDL3 = Module["SDL3"];
     if (typeof (SDL3.audio_playback) === "undefined") {
       SDL3.audio_playback = {};
@@ -9126,8 +9016,8 @@ var ASM_CONSTS = {
     }
     return (SDL3.audioContext !== undefined);
   },
-  3271558: () => Module["SDL3"].audioContext.sampleRate,
-  3271609: ($0, $1, $2, $3) => {
+  3236846: () => Module["SDL3"].audioContext.sampleRate,
+  3236897: ($0, $1, $2, $3) => {
     var SDL3 = Module["SDL3"];
     var have_microphone = function(stream) {
       if (SDL3.audio_recording.silenceTimer !== undefined) {
@@ -9169,7 +9059,7 @@ var ASM_CONSTS = {
       }, have_microphone, no_microphone);
     }
   },
-  3273450: ($0, $1, $2, $3) => {
+  3238738: ($0, $1, $2, $3) => {
     var SDL3 = Module["SDL3"];
     SDL3.audio_playback.scriptProcessorNode = SDL3.audioContext["createScriptProcessor"]($1, 0, $0);
     SDL3.audio_playback.scriptProcessorNode["onaudioprocess"] = function(e) {
@@ -9201,7 +9091,7 @@ var ASM_CONSTS = {
       SDL3.audio_playback.silenceTimer = setInterval(silence_callback, ($1 / SDL3.audioContext.sampleRate) * 1e3);
     }
   },
-  3274766: $0 => {
+  3240054: $0 => {
     var SDL3 = Module["SDL3"];
     if ($0) {
       if (SDL3.audio_recording.silenceTimer !== undefined) {
@@ -9235,7 +9125,7 @@ var ASM_CONSTS = {
       SDL3.audioContext = undefined;
     }
   },
-  3275922: ($0, $1) => {
+  3241210: ($0, $1) => {
     var SDL3 = Module["SDL3"];
     var buf = SDL3.CPtrToHeap32Index($0);
     var numChannels = SDL3.audio_playback.currentPlaybackBuffer["numberOfChannels"];
@@ -9249,7 +9139,7 @@ var ASM_CONSTS = {
       }
     }
   },
-  3276455: ($0, $1) => {
+  3241743: ($0, $1) => {
     var SDL3 = Module["SDL3"];
     var numChannels = SDL3.audio_recording.currentRecordingBuffer.numberOfChannels;
     for (var c = 0; c < numChannels; ++c) {
@@ -9268,7 +9158,7 @@ var ASM_CONSTS = {
       }
     }
   },
-  3277082: $0 => {
+  3242370: $0 => {
     let gamepads = navigator["getGamepads"]();
     if (!gamepads) {
       return 0;
@@ -9279,7 +9169,7 @@ var ASM_CONSTS = {
     }
     return 1;
   },
-  3277257: ($0, $1, $2) => {
+  3242545: ($0, $1, $2) => {
     let gamepads = navigator["getGamepads"]();
     if (!gamepads) {
       return 0;
@@ -9296,7 +9186,7 @@ var ASM_CONSTS = {
     });
     return 1;
   },
-  3277593: $0 => {
+  3242881: $0 => {
     var parms = new URLSearchParams(window.location.search);
     for (const [key, value] of parms) {
       if (key.startsWith("SDL_")) {
@@ -9310,7 +9200,7 @@ var ASM_CONSTS = {
       }
     }
   },
-  3277934: ($0, $1, $2, $3) => {
+  3243222: ($0, $1, $2, $3) => {
     var w = $0;
     var h = $1;
     var pixels = $2;
@@ -9341,7 +9231,7 @@ var ASM_CONSTS = {
     SDL3.ctx.putImageData(SDL3.image, 0, 0);
     return true;
   },
-  3278683: () => {
+  3243971: () => {
     var SDL3 = Module["SDL3"];
     SDL3["mouse_x"] = 0;
     SDL3["mouse_y"] = 0;
@@ -9367,7 +9257,7 @@ var ASM_CONSTS = {
       }
     });
   },
-  3279371: ($0, $1, $2, $3, $4) => {
+  3244659: ($0, $1, $2, $3, $4) => {
     var w = $0;
     var h = $1;
     var hot_x = $2;
@@ -9388,20 +9278,20 @@ var ASM_CONSTS = {
     stringToUTF8(url, urlBuf, url.length + 1);
     return urlBuf;
   },
-  3280029: $0 => {
+  3245317: $0 => {
     if (Module["canvas"]) {
       Module["canvas"].style["cursor"] = UTF8ToString($0);
     }
   },
-  3280112: () => {
+  3245400: () => {
     if (Module["canvas"]) {
       Module["canvas"].style["cursor"] = "none";
     }
   },
-  3280181: () => Module["SDL3"]["mouse_x"],
-  3280219: () => Module["SDL3"]["mouse_y"],
-  3280257: $0 => Module["SDL3"]["mouse_buttons"][$0],
-  3280305: $0 => {
+  3245469: () => Module["SDL3"]["mouse_x"],
+  3245507: () => Module["SDL3"]["mouse_y"],
+  3245545: $0 => Module["SDL3"]["mouse_buttons"][$0],
+  3245593: $0 => {
     var data = $0;
     document.sdlEventHandlerLockKeysCheck = function(event) {
       if ((event.key != "CapsLock") && (event.key != "NumLock") && (event.key != "ScrollLock")) {
@@ -9410,10 +9300,10 @@ var ASM_CONSTS = {
     };
     document.addEventListener("keydown", document.sdlEventHandlerLockKeysCheck);
   },
-  3280732: () => {
+  3246020: () => {
     document.removeEventListener("keydown", document.sdlEventHandlerLockKeysCheck);
   },
-  3280816: $0 => {
+  3246104: $0 => {
     var target = document;
     if (target) {
       target.sdlEventHandlerMouseButtonUpGlobal = function(event) {
@@ -9427,7 +9317,7 @@ var ASM_CONSTS = {
       target.addEventListener("pointerup", target.sdlEventHandlerMouseButtonUpGlobal);
     }
   },
-  3281177: $0 => {
+  3246465: $0 => {
     var SDL3 = Module["SDL3"];
     if (SDL3.makePointerEventCStruct === undefined) {
       SDL3.makePointerEventCStruct = function(left, top, event) {
@@ -9465,7 +9355,7 @@ var ASM_CONSTS = {
       };
     }
   },
-  3282169: $0 => {
+  3247457: $0 => {
     var id = UTF8ToString($0);
     try {
       var canvas = document.querySelector(id);
@@ -9475,23 +9365,23 @@ var ASM_CONSTS = {
     } catch (e) {}
     return false;
   },
-  3282335: () => document.hasFocus(),
-  3282367: () => {
+  3247623: () => document.hasFocus(),
+  3247655: () => {
     var target = document;
     if (target) {
       target.removeEventListener("pointerup", target.sdlEventHandlerMouseButtonUpGlobal);
       target.sdlEventHandlerMouseButtonUpGlobal = undefined;
     }
   },
-  3282549: () => document.body.clientWidth,
-  3282587: () => document.body.clientHeight,
-  3282626: () => window.innerWidth,
-  3282656: () => window.innerHeight,
-  3282687: () => window.outerWidth,
-  3282717: () => window.outerHeight,
-  3282748: () => window.pageXOffset,
-  3282779: () => window.pageYOffset,
-  3282810: ($0, $1) => {
+  3247837: () => document.body.clientWidth,
+  3247875: () => document.body.clientHeight,
+  3247914: () => window.innerWidth,
+  3247944: () => window.innerHeight,
+  3247975: () => window.outerWidth,
+  3248005: () => window.outerHeight,
+  3248036: () => window.pageXOffset,
+  3248067: () => window.pageYOffset,
+  3248098: ($0, $1) => {
     var target = document.querySelector(UTF8ToString($1));
     if (target) {
       var SDL3 = Module["SDL3"];
@@ -9529,7 +9419,7 @@ var ASM_CONSTS = {
       target.addEventListener("pointerup", target.sdlEventHandlerPointerGeneric);
     }
   },
-  3284198: ($0, $1, $2) => {
+  3249486: ($0, $1, $2) => {
     var target = document.querySelector(UTF8ToString($1));
     if (target) {
       var data = $0;
@@ -9609,7 +9499,7 @@ var ASM_CONSTS = {
       target.addEventListener("dragleave", SDL3.eventHandlerDropDragend);
     }
   },
-  3286565: $0 => {
+  3251853: $0 => {
     var target = document.querySelector(UTF8ToString($0));
     if (target) {
       var SDL3 = Module["SDL3"];
@@ -9637,7 +9527,7 @@ var ASM_CONSTS = {
       SDL3.eventHandlerDropDragend = undefined;
     }
   },
-  3287395: $0 => {
+  3252683: $0 => {
     var target = document.querySelector(UTF8ToString($0));
     if (target) {
       target.removeEventListener("pointerenter", target.sdlEventHandlerPointerEnter);
@@ -9652,7 +9542,7 @@ var ASM_CONSTS = {
       target.sdlEventHandlerPointerGeneric = undefined;
     }
   },
-  3288129: () => {
+  3253417: () => {
     if (!window.matchMedia) {
       return -1;
     }
@@ -9664,7 +9554,7 @@ var ASM_CONSTS = {
     }
     return -1;
   },
-  3288338: () => {
+  3253626: () => {
     if (typeof (Module["SDL3"]) !== "undefined") {
       var SDL3 = Module["SDL3"];
       SDL3.themeChangedMatchMedia.removeEventListener("change", SDL3.eventHandlerThemeChanged);
@@ -9672,14 +9562,14 @@ var ASM_CONSTS = {
       SDL3.eventHandlerThemeChanged = undefined;
     }
   },
-  3288591: () => window.innerWidth,
-  3288621: () => window.innerHeight,
-  3288652: $0 => {
+  3253879: () => window.innerWidth,
+  3253909: () => window.innerHeight,
+  3253940: $0 => {
     Module["requestFullscreen"] = function(lockPointer, resizeCanvas) {
       _requestFullscreenThroughSDL($0);
     };
   },
-  3288761: ($0, $1) => {
+  3254049: ($0, $1) => {
     var pngData = (growMemViews(), HEAPU8).buffer instanceof ArrayBuffer ? (growMemViews(), 
     HEAPU8).subarray($0, $0 + $1) : (growMemViews(), HEAPU8).slice($0, $0 + $1);
     var blob = new Blob([ pngData ], {
@@ -9698,12 +9588,12 @@ var ASM_CONSTS = {
     }
     link.href = url;
   },
-  3289254: () => {
+  3254542: () => {
     Module["requestFullscreen"] = function(lockPointer, resizeCanvas) {};
   },
-  3289328: () => window.innerWidth,
-  3289358: () => window.innerHeight,
-  3289389: $0 => {
+  3254616: () => window.innerWidth,
+  3254646: () => window.innerHeight,
+  3254677: $0 => {
     var canvas = document.querySelector(UTF8ToString($0));
     canvas.SDL3_original_position = canvas.style.position;
     canvas.SDL3_original_top = canvas.style.top;
@@ -9724,7 +9614,7 @@ var ASM_CONSTS = {
     canvas.style.top = "0";
     canvas.style.left = "0";
   },
-  3290087: () => {
+  3255375: () => {
     var div = document.getElementById("SDL3_fill_document_background_elements");
     if (div) {
       if (div.SDL3_canvas_nextsib) {
@@ -9741,7 +9631,7 @@ var ASM_CONSTS = {
       div.remove();
     }
   },
-  3290646: () => {
+  3255934: () => {
     if (window.matchMedia) {
       var SDL3 = Module["SDL3"];
       SDL3.eventHandlerThemeChanged = function(event) {
@@ -9751,7 +9641,7 @@ var ASM_CONSTS = {
       SDL3.themeChangedMatchMedia.addEventListener("change", SDL3.eventHandlerThemeChanged);
     }
   },
-  3290968: ($0, $1, $2, $3, $4) => {
+  3256256: ($0, $1, $2, $3, $4) => {
     var title = UTF8ToString($0);
     var message = UTF8ToString($1);
     var background = UTF8ToString($2);
@@ -9771,7 +9661,7 @@ var ASM_CONSTS = {
     dialog.append(p);
     dialog.showModal();
   },
-  3291509: ($0, $1, $2, $3, $4, $5, $6, $7) => {
+  3256797: ($0, $1, $2, $3, $4, $5, $6, $7) => {
     var dialog_id = UTF8ToString($0);
     var text = UTF8ToString($1);
     var responseId = $2;
@@ -9812,7 +9702,7 @@ var ASM_CONSTS = {
     dialog.append(button);
     return true;
   },
-  3292518: $0 => {
+  3257806: $0 => {
     var dialog_id = UTF8ToString($0);
     var dialog = document.getElementById(dialog_id);
     if (!dialog) {
@@ -9820,7 +9710,7 @@ var ASM_CONSTS = {
     }
     return dialog.open;
   },
-  3292656: $0 => {
+  3257944: $0 => {
     var dialog_id = UTF8ToString($0);
     var dialog = document.getElementById(dialog_id);
     if (!dialog) {
@@ -9832,7 +9722,7 @@ var ASM_CONSTS = {
       return 0;
     }
   },
-  3292838: ($0, $1) => {
+  3258126: ($0, $1) => {
     alert(UTF8ToString($0) + "\n\n" + UTF8ToString($1));
   }
 };
@@ -9947,9 +9837,6 @@ function assignWasmImports() {
     /** @export */ _emscripten_thread_cleanup: __emscripten_thread_cleanup,
     /** @export */ _emscripten_thread_mailbox_await: __emscripten_thread_mailbox_await,
     /** @export */ _emscripten_thread_set_strongref: __emscripten_thread_set_strongref,
-    /** @export */ _gmtime_js: __gmtime_js,
-    /** @export */ _localtime_js: __localtime_js,
-    /** @export */ _tzset_js: __tzset_js,
     /** @export */ clock_time_get: _clock_time_get,
     /** @export */ emscripten_asm_const_double_sync_on_main_thread: _emscripten_asm_const_double_sync_on_main_thread,
     /** @export */ emscripten_asm_const_int: _emscripten_asm_const_int,
@@ -10280,7 +10167,6 @@ function assignWasmImports() {
     /** @export */ fd_write: _fd_write,
     /** @export */ glAttachShader: _glAttachShader,
     /** @export */ glBindBuffer: _glBindBuffer,
-    /** @export */ glBindTexture: _glBindTexture,
     /** @export */ glBlendFunc: _glBlendFunc,
     /** @export */ glBufferData: _glBufferData,
     /** @export */ glBufferSubData: _glBufferSubData,
@@ -10296,7 +10182,6 @@ function assignWasmImports() {
     /** @export */ glEnableVertexAttribArray: _glEnableVertexAttribArray,
     /** @export */ glFlush: _glFlush,
     /** @export */ glGenBuffers: _glGenBuffers,
-    /** @export */ glGenTextures: _glGenTextures,
     /** @export */ glGetProgramInfoLog: _glGetProgramInfoLog,
     /** @export */ glGetProgramiv: _glGetProgramiv,
     /** @export */ glGetShaderInfoLog: _glGetShaderInfoLog,
@@ -10304,9 +10189,6 @@ function assignWasmImports() {
     /** @export */ glGetUniformLocation: _glGetUniformLocation,
     /** @export */ glLinkProgram: _glLinkProgram,
     /** @export */ glShaderSource: _glShaderSource,
-    /** @export */ glTexImage2D: _glTexImage2D,
-    /** @export */ glTexParameterf: _glTexParameterf,
-    /** @export */ glTexSubImage2D: _glTexSubImage2D,
     /** @export */ glUniform3f: _glUniform3f,
     /** @export */ glUniformMatrix4fv: _glUniformMatrix4fv,
     /** @export */ glUseProgram: _glUseProgram,
