@@ -4,7 +4,7 @@
 This is only really on Github so I can host a website demo to show off; this is a heavy work in progress and was basically just started (for fun). The idea is that, while I learn cool engineering stuff during my mechanical engineering undergrad (e.g., thermodynamics), I can use this as a study guide of sorts by implementing what I learn, here.
 
 ## Acknowledgments
-This project uses SDL3 and cglm--both pretty cool projects (AES initially used GL4ES too, but doesn't anymore, which is also a cool project you should check out)
+This project uses SDL3, coi-serviceworker, and cglm--all pretty cool projects (AES initially used GL4ES too, but doesn't anymore, which is also a cool project you should check out)
 
 ## To-do List
 0. Standardize conventions (I have no idea what I'm doing; no, I won't use A.I.)
