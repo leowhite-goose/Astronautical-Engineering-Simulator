@@ -139,6 +139,24 @@ void gl_render_root_gui(float window_width, float window_height) { // https://st
 }
 
 void onscreen_overlay(int cam_speed, int pan_sensitivity, int last_fps, int last_tps, uint16 window_width, uint16 window_height) {
+    if ((SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) > gui_texture_res) || (SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) * 2 < gui_texture_res)) { // if significant window rescaling
+        gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE)); // to-do: account for max supported resolution, like with webgl for browsers
+        if (gui_texture_res > 2048) {
+            gui_texture_res = 2048;
+        }
+        SDL_Log("GUI Res : %d (%d, %d)", gui_texture_res, root_window_width, root_window_height);
+        SDL_DestroySurface(root_gui_surface);
+        root_gui_surface =  SDL_CreateSurface(gui_texture_res, gui_texture_res, SDL_PIXELFORMAT_ABGR8888);
+        SDL_DestroyRenderer(root_gui_renderer);
+        root_gui_renderer = SDL_CreateSoftwareRenderer(root_gui_surface);
+        glBindTexture(GL_TEXTURE_2D, root_gui_gl_texture_0);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // Use blurry texture mapping (replace GL_LINEAR with GL_NEAREST for blocky)
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, root_gui_surface->w, root_gui_surface->h, 0,  GL_RGBA, GL_UNSIGNED_BYTE, (void *)NULL);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        //SDL_Log("GUI res:%" SDL_PRIu32, gui_texture_res);
+    }
+
     if (touch_analog[2] <= 0) {
         touch_analog[2] = 1; // 1.5 (default)
     }

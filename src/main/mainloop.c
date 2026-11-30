@@ -9,23 +9,7 @@ SDL_AppResult AES_mainloop() {
     #endif
     // updating global variables;
     SDL_GetWindowSizeInPixels(root_window, &root_window_width, &root_window_height);
-    if ((SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) > gui_texture_res) || (SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) * 2 < gui_texture_res)) { // if significant window rescaling
-        gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE)); // to-do: account for max supported resolution, like with webgl for browsers
-        if (gui_texture_res > 2048) {
-            gui_texture_res = 2048;
-        }
-        SDL_Log("GUI Res : %d (%d, %d)", gui_texture_res, root_window_width, root_window_height);
-        SDL_DestroySurface(root_gui_surface);
-        root_gui_surface =  SDL_CreateSurface(gui_texture_res, gui_texture_res, SDL_PIXELFORMAT_ABGR8888);
-        SDL_DestroyRenderer(root_gui_renderer);
-        root_gui_renderer = SDL_CreateSoftwareRenderer(root_gui_surface);
-        glBindTexture(GL_TEXTURE_2D, root_gui_gl_texture_0);
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // Use blurry texture mapping (replace GL_LINEAR with GL_NEAREST for blocky)
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, root_gui_surface->w, root_gui_surface->h, 0,  GL_RGBA, GL_UNSIGNED_BYTE, (void *)NULL);
-        glBindTexture(GL_TEXTURE_2D, 0);
-        //SDL_Log("GUI res:%" SDL_PRIu32, gui_texture_res);
-    }
+
     int64 start_time = SDL_GetTicksNS();
     SDL_DelayNS(0);
     int64 end_time = SDL_GetTicksNS();
@@ -294,7 +278,7 @@ SDL_AppResult AES_mainloop() {
 
     // 2D rendering (GUI overlay)
     if (!key_toggle(SDL_SCANCODE_G)) {
-        onscreen_overlay(cam_speed, pan_sensitivity, last_fps, last_tps, root_window_width, root_window_height);
+        //onscreen_overlay(cam_speed, pan_sensitivity, last_fps, last_tps, root_window_width, root_window_height);
     }
     /*static int cnt2 = 0;
     cnt2 ++;
