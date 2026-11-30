@@ -65,7 +65,7 @@ if (typeof window === 'undefined') {
     (() => {
         const reloadedBySelf = window.sessionStorage.getItem('coiReloadedBySelf');
         window.sessionStorage.removeItem('coiReloadedBySelf');
-        const coepDegrading = reloadedBySelf == 'coepdegrade';
+        const coepDegrading = (reloadedBySelf == 'coepdegrade'); // https://github.com/gzuidhof/coi-serviceworker/issues/29
 
         // You can customize the behavior of this script through a global `coi` variable.
         const coi = {
@@ -73,9 +73,8 @@ if (typeof window === 'undefined') {
             shouldDeregister: () => false,
             coepCredentialless: () => true,
             coepDegrade: () => true,
-            doReload: () => window.location.reload(),
+            doReload: () => window.location.reload(true),
             quiet: false,
-            ...window.coi,
         };
 
         const n = navigator;
