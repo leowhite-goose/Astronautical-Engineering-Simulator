@@ -62,7 +62,7 @@ unsigned int unlit_shader;
 unsigned int tex_shader_program;
 //uint32 frame_vert_cnt;
 char *glsl_version;
-float GUI_RESOLUTION_SCALE = 0.5; // 0.50 = 50%
+double GUI_RESOLUTION_SCALE = 0.33333333333; // 0.50 = 50%
 
 double elapsed_simulated_time;
 float dt = 0.001; // 0.001; currently overridden in physics thread

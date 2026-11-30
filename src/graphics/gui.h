@@ -140,7 +140,7 @@ void gl_render_root_gui(float window_width, float window_height) { // https://st
 
 void onscreen_overlay(int cam_speed, int pan_sensitivity, int last_fps, int last_tps, uint16 window_width, uint16 window_height) {
     if (touch_analog[2] <= 0) {
-        touch_analog[2] = 2 * GUI_RESOLUTION_SCALE; // 1.5 (default)
+        touch_analog[2] = 1; // 1.5 (default)
     }
     if (touch_button[8] == true) {
         touch_analog[2] = 1 * GUI_RESOLUTION_SCALE;

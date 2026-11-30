@@ -11,7 +11,7 @@ SDL_AppResult AES_mainloop() {
     SDL_GetWindowSizeInPixels(root_window, &root_window_width, &root_window_height);
     if ((SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) > gui_texture_res) || (SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE) * 2 < gui_texture_res)) { // if significant window rescaling
         gui_texture_res = power_of_two(SDL_max(root_window_width*GUI_RESOLUTION_SCALE, root_window_height*GUI_RESOLUTION_SCALE)); // to-do: account for max supported resolution, like with webgl for browsers
-        if (gui_texture_res > 2048) {\
+        if (gui_texture_res > 2048) {
             gui_texture_res = 2048;
         }
         SDL_Log("GUI Res : %d (%d, %d)", gui_texture_res, root_window_width, root_window_height);

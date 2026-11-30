@@ -39,7 +39,7 @@ typedef double      fp64;
 #endif
 
 #if defined(__x86_64__)
-//typedef _Float128 fp128;
+typedef _Float128 fp128;
 #else
 typedef long double fp128 ;
 #endif
